@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#eff7f0">
+    <meta
+      name="description"
+      content="A simple, friendly outdoor plan based on today's weather, UV index, air quality, and pollen."
+    >
+    <title>Should I Go Outside Today?</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    >
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="site-header">
+        <a class="brand-mark" href="./" aria-label="Outside Today home">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <circle cx="24" cy="24" r="22" fill="currentColor" opacity=".12"></circle>
+            <path d="M24 37V22m0 7c-8 0-12-5-12-13 8 0 12 4 12 13Zm0-3c0-9 5-14 13-14 0 8-4 14-13 14Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+          </svg>
+        </a>
+        <div>
+          <p class="eyebrow">A little fresh-air forecast</p>
+          <h1>Should I Go Outside Today?</h1>
+          <p class="intro-copy">
+            Weather, UV, air quality, and pollen in one simple answer.
+          </p>
+        </div>
+      </header>
+
+      <section class="search-panel" aria-labelledby="location-heading">
+        <div class="section-heading">
+          <span class="step-number" aria-hidden="true">01</span>
+          <div>
+            <h2 id="location-heading">Where are you heading out?</h2>
+            <p>Choose a city or use your current location.</p>
+          </div>
+        </div>
+        <form id="location-form" class="location-form">
+          <label class="sr-only" for="city-input">City name</label>
+          <div class="input-wrap">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="10.8" cy="10.8" r="6.8"></circle>
+              <path d="m16 16 4 4"></path>
+            </svg>
+            <input
+              id="city-input"
+              name="city"
+              type="search"
+              placeholder="Try Portland, Oregon"
+              autocomplete="off"
+              maxlength="100"
+              required
+            >
+          </div>
+          <button class="button button-primary" type="submit">
+            Check my day
+            <span aria-hidden="true">→</span>
+          </button>
+          <span class="form-divider" aria-hidden="true">or</span>
+          <button id="geolocation-button" class="button button-secondary" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"></path>
+              <circle cx="12" cy="9" r="2.3"></circle>
+            </svg>
+            Use my location
+          </button>
+        </form>
+        <p id="status-message" class="status-message" role="status" aria-live="polite">
+          Your location is only used to get this forecast.
+        </p>
+      </section>
+
+      <section id="results" class="results" aria-live="polite" hidden>
+        <div class="results-topline">
+          <div>
+            <p class="eyebrow">Your outdoor outlook</p>
+            <h2 id="location-name" class="location-name"></h2>
+          </div>
+          <p id="updated-time" class="updated-time"></p>
+        </div>
+
+        <section class="verdict-card" aria-labelledby="verdict-heading">
+          <div class="verdict-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48">
+              <circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="2"></circle>
+              <path d="M16 28c2.2 3 4.8 4.5 8 4.5s5.8-1.5 8-4.5M17.5 19h.1m12.8 0h.1" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3"></path>
+            </svg>
+          </div>
+          <div class="verdict-content">
+            <p class="eyebrow">The short answer</p>
+            <h2 id="verdict-heading"></h2>
+            <p id="verdict-detail" class="verdict-detail"></p>
+            <div id="advisory-tags" class="advisory-tags" aria-label="Things to keep in mind"></div>
+          </div>
+        </section>
+
+        <section class="snapshot-section" aria-labelledby="snapshot-heading">
+          <div class="section-heading compact-heading">
+            <span class="step-number" aria-hidden="true">02</span>
+            <div>
+              <h2 id="snapshot-heading">Today's snapshot</h2>
+              <p>A few helpful details for your plans.</p>
+            </div>
+          </div>
+          <div id="metric-grid" class="metric-grid"></div>
+          <p class="data-note">Air quality is estimated from PM2.5. Pollen is shown when local forecast data is available.</p>
+        </section>
+
+        <section class="chart-section" aria-labelledby="chart-heading">
+          <div class="chart-heading-row">
+            <div class="section-heading compact-heading">
+              <span class="step-number" aria-hidden="true">03</span>
+              <div>
+                <h2 id="chart-heading">Find your best window</h2>
+                <p>How UV and fine-particle air quality may change over the next 24 hours.</p>
+              </div>
+            </div>
+            <div class="chart-legend" aria-label="Chart legend">
+              <span><i class="legend-dot uv-dot"></i> UV index</span>
+              <span><i class="legend-dot air-dot"></i> PM2.5 AQI</span>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="hourly-chart" role="img" aria-label="Hourly chart of UV index and PM2.5-based air quality index"></canvas>
+          </div>
+          <p class="chart-footnote">Lower values are generally gentler. Check local guidance and your own needs when planning.</p>
+        </section>
+      </section>
+
+      <section id="empty-state" class="empty-state" aria-label="Get started">
+        <div class="empty-illustration" aria-hidden="true">
+          <div class="sun"></div>
+          <div class="hill hill-back"></div>
+          <div class="hill hill-front"></div>
+          <span class="tiny-leaf leaf-one"></span>
+          <span class="tiny-leaf leaf-two"></span>
+        </div>
+        <h2>A little fresh air can go a long way.</h2>
+        <p>Enter a location above and we’ll help you make a plan that feels right for today.</p>
+      </section>
+
+      <footer class="site-footer">
+        <p>Forecasts are helpful guides, not a substitute for local health or weather advice.</p>
+        <p>Weather and environmental data from <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a>.</p>
+      </footer>
+    </main>
+  </body>
+</html>
